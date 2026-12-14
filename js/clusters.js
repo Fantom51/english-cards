@@ -33,7 +33,23 @@ export function createClusterView(panel) {
     const count = panel.querySelector('#clusterWordCount');
     const form = panel.querySelector('form');
     const button = form.querySelector('button');
-    const threshold = form.querySelector('input');
+    const threshold = form.querySelector('#clusterThreshold');
+    const slider = form.querySelector('#clusterThresholdSlider');
+    function paintThreshold() {
+        const min = Number(slider.min);
+        const max = Number(slider.max);
+        slider.style.setProperty('--threshold-ratio', (slider.valueAsNumber - min) / (max - min));
+    }
+    slider.addEventListener('input', () => {
+        threshold.value = slider.value;
+        paintThreshold();
+    });
+    threshold.addEventListener('input', () => {
+        if (!threshold.validity.valid) return;
+        slider.value = threshold.value;
+        paintThreshold();
+    });
+    paintThreshold();
     const status = panel.querySelector('#clusterStatus');
     const progress = panel.querySelector('#clusterProgress');
     const results = panel.querySelector('#clusterResults');
@@ -47,24 +63,34 @@ export function createClusterView(panel) {
         if (!result) return;
         const byId = new Map(words.map(word => [word.id, word]));
         results.append(element('h3', 'Найдено кластеров: ' + result.groups.length));
+        const grid = element('div', '');
+        grid.className = 'cluster-grid';
+        results.append(grid);
         result.groups.forEach((ids, index) => appendGroup('Кластер ' + (index + 1), ids));
-        appendGroup('Без группы', result.ungrouped);
+        appendGroup('Без группы', result.ungrouped, true);
 
-        function appendGroup(title, ids) {
+        function appendGroup(title, ids, ungrouped = false) {
             const card = element('article', '');
-            card.className = 'word-item';
-            card.append(element('h4', title + ' · ' + ids.length));
+            card.className = ungrouped ? 'cluster-card cluster-ungrouped' : 'cluster-card';
+            const header = element('header', '');
+            const count = element('span', String(ids.length));
+            count.setAttribute('aria-label', 'Слов: ' + ids.length);
+            header.append(element('h4', title), count);
+            card.append(header);
             if (!ids.length) card.append(element('p', 'Нет слов.'));
             else {
                 const list = element('ul', '');
                 for (const id of ids) {
                     const word = byId.get(id);
-                    if (word) list.append(element('li', word.word + ' — ' +
-                        word.translations.map(sense => sense.translation).join('; ')));
+                    if (!word) continue;
+                    const row = element('li', '');
+                    row.append(element('strong', word.word),
+                        element('span', word.translations.map(sense => sense.translation).join('; ')));
+                    list.append(row);
                 }
                 card.append(list);
             }
-            results.append(card);
+            (ungrouped ? results : grid).append(card);
         }
     }
 

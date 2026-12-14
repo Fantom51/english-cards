@@ -46,6 +46,11 @@ async function perform(action) {
 
 function refresh() {
     clusterView.update(state?.words);
+    const today = day();
+    $('homeWords').textContent = state?.words.length ?? '—';
+    $('homeDue').textContent = state?.words.reduce((count, word) => count +
+        word.translations.filter(sense => sense.schedule.nextReviewDate <= today).length, 0) ?? '—';
+    $('homeAnswers').textContent = state?.activity.filter(event => event.date === today).length ?? '—';
     renderLibrary();
     renderStats();
     $('startClassic').disabled = $('startArchive').disabled = $('startSpelling').disabled = !state;
@@ -69,7 +74,12 @@ function readState() {
 }
 
 function showSection(section) {
+    if (session && section !== 'training') stopTraining();
     for (const node of document.querySelectorAll('.section')) node.hidden = node.id !== section;
+    for (const button of document.querySelectorAll('#mainNav [data-section]')) {
+        if (button.dataset.section === section) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+    }
 }
 
 function tags(value) {
@@ -205,7 +215,9 @@ function renderLibrary() {
             .some(text => wordKey(text).includes(query))) continue;
         const item = element('article', null, 'word-item');
         item.style.borderLeftColor = tagColor(word.translations[0].tag);
-        item.append(element('h3', word.word + (word.transcription ? ' ' + word.transcription : '')));
+        const title = element('h3', word.word, 'word-title');
+        if (word.transcription) title.append(element('span', word.transcription, 'transcription'));
+        item.append(title);
         const details = element('details');
         const first = word.translations[0].translation;
         const summary = element('summary');
@@ -263,10 +275,13 @@ function renderStats() {
         return segment;
     });
     chart.style.background = segments.length ? 'conic-gradient(' + segments.join(', ') + ')' : '#ddd';
-    view.append(element('h3', 'Распределение значений', 'stats-distribution-title'), chart,
+    const distribution = element('section', null, 'stat-panel');
+    const activityPanel = element('section', null, 'stat-panel');
+    const rankings = element('section', null, 'stat-panel stat-rankings');
+    distribution.append(element('h3', 'Распределение значений'), chart,
         categories.length ? legend : element('p', 'В словаре пока нет значений.', 'stats-distribution-title'));
 
-    view.append(element('h3', 'Активность за 7 дней'));
+    activityPanel.append(element('h3', 'Активность за 7 дней'));
     const activity = element('div', null, 'stats-activity');
     for (let i = 6; i >= 0; i--) {
         const date = new Date();
@@ -280,9 +295,9 @@ function renderStats() {
         row.append(element('span', date.toLocaleDateString('ru', { day: '2-digit', month: '2-digit' })), scores);
         activity.append(row);
     }
-    view.append(activity);
+    activityPanel.append(activity);
     if (state.activity.some(event => !event.mode)) {
-        view.append(element('p', 'Результаты из старой версии включены в активность и могли записываться с ошибками.'));
+        activityPanel.append(element('p', 'Результаты из старой версии включены в активность и могли записываться с ошибками.'));
     }
 
     const studied = senses.filter(sense => sense.schedule.interval > 0)
@@ -303,12 +318,15 @@ function renderStats() {
         row.insertCell().textContent = label(hard[i]);
         row.insertCell().textContent = label(easy[i]);
     }
-    view.append(element('h3', 'Битва слов'), table);
+    rankings.append(element('h3', 'Битва слов'), table);
+    view.append(distribution, activityPanel, rankings);
 }
 
 function showSession(mode) {
     session = { mode, index: 0, tasks: [], busy: false };
-    $('trainingMenu').hidden = $('mainNav').hidden = true;
+    $('trainingMenu').hidden = true;
+    $('sessionProgress').hidden = true;
+    $('sessionCount').textContent = '';
     $('trainingSession').hidden = false;
     return session;
 }
@@ -316,7 +334,7 @@ function showSession(mode) {
 function stopTraining() {
     session = null;
     $('trainingSession').hidden = true;
-    $('trainingMenu').hidden = $('mainNav').hidden = false;
+    $('trainingMenu').hidden = false;
     clear($('flashcardsContainer'));
 }
 
@@ -439,6 +457,14 @@ function recentSwipe(card, active, onSwipe) {
 function renderCard(active) {
     const view = $('flashcardsContainer');
     clear(view);
+    const progress = $('sessionProgress');
+    const total = active.tasks.length;
+    progress.hidden = total === 0;
+    progress.max = total || 1;
+    progress.value = active.index;
+    $('sessionCount').textContent = total
+        ? active.index >= total ? `Пройдено ${total} из ${total}` : `Карточка ${active.index + 1} из ${total}`
+        : '';
     const task = active.tasks[active.index];
     if (!task) {
         view.append(element('h3', active.index ? 'Тренировка завершена!' : 'Нет карточек для тренировки.'));
@@ -468,7 +494,7 @@ function renderCard(active) {
             const result = element('p', correct ? 'Верно!' : 'Правильно: ' + word.word,
                 correct ? 'result-ok' : 'result-bad');
             result.setAttribute('role', 'status');
-            const next = button('Дальше', () => record(correct ? 5 : 1));
+            const next = button('Дальше', () => record(correct ? 5 : 1), 'card-primary');
             card.append(result);
             if (sense.context) card.append(element('p', sense.context, 'example'));
             card.append(next);
@@ -478,13 +504,13 @@ function renderCard(active) {
         return;
     }
     card.append(tagBadge(sense.tag), element('h2', word.word),
-        element('p', word.transcription), element('p', sense.context, 'example'));
-    const translation = element('p', sense.translation);
+        element('p', word.transcription, 'transcription'), element('p', sense.context, 'example'));
+    const translation = element('p', sense.translation, 'card-translation');
     translation.hidden = true;
     const reveal = () => { translation.hidden = false; };
-    const revealButton = button('Показать перевод', reveal);
+    const revealButton = button('Показать перевод', reveal, 'card-reveal');
     card.append(translation, revealButton,
-        button('Повторить', () => record(1)), button('Знаю', () => record(5)));
+        button('Повторить', () => record(1)), button('Знаю', () => record(5), 'card-primary'));
     card.addEventListener('click', event => { if (!event.target.closest('button')) reveal(); });
     recentSwipe(card, active, right => record(right ? 5 : 1));
 }
@@ -517,6 +543,7 @@ async function startRandomWords() {
 }
 
 function renderRandom(active) {
+    $('sessionCount').textContent = 'Просмотрено карточек: ' + active.index;
     const view = $('flashcardsContainer');
     clear(view);
     const owned = new Set(state?.words.map(word => wordKey(word.word)));
@@ -528,7 +555,7 @@ function renderRandom(active) {
     const index = Math.floor(Math.random() * active.pool.length);
     const candidate = active.pool[index];
     const card = element('div', null, 'card-wrapper');
-    const translation = element('p', candidate.translation);
+    const translation = element('p', candidate.translation, 'card-translation');
     translation.hidden = true;
     const reveal = () => { translation.hidden = !translation.hidden; };
     const advance = save => void perform(async () => {
@@ -548,6 +575,7 @@ function renderRandom(active) {
                 setPreference('randomWordPool', JSON.stringify(active.pool));
             }, () => animateExit(card, save, false), () => {
                 const restoreFocus = card.contains(document.activeElement);
+                active.index++;
                 renderRandom(active);
                 if (restoreFocus) view.querySelector('button')?.focus();
             });
@@ -555,9 +583,9 @@ function renderRandom(active) {
             if (!active.busy) card.style.transform = '';
         }
     });
-    card.append(element('h2', candidate.word), element('p', candidate.transcription),
-        element('p', candidate.context, 'example'), translation, button('Показать перевод', reveal),
-        button('Пропустить', () => advance(false)), button('Добавить в словарь', () => advance(true)));
+    card.append(element('h2', candidate.word), element('p', candidate.transcription, 'transcription'),
+        element('p', candidate.context, 'example'), translation, button('Показать перевод', reveal, 'card-reveal'),
+        button('Пропустить', () => advance(false)), button('Добавить в словарь', () => advance(true), 'card-primary'));
     card.addEventListener('click', event => { if (!event.target.closest('button')) reveal(); });
     recentSwipe(card, active, advance);
     view.append(card);
@@ -637,8 +665,18 @@ function wire() {
         node.addEventListener('click', () => showSection(node.dataset.section));
     }
     for (const [name, action] of Object.entries({
+        homeStart: () => {
+            showSection('training');
+            if (Number($('homeDue').textContent) > 0) {
+                startTraining('Classic');
+                $('flashcardsContainer').querySelector('button')?.focus();
+            } else {
+                $('startClassic').focus();
+            }
+        },
         startClassic: () => startTraining('Classic'), startArchive: () => startTraining('Archive'),
         startSpelling: () => startTraining('Spelling'), startRandom: startRandomWords, stopTraining,
+        focusAddWord: () => $('wordInput').focus(),
         addSense: () => addSenseRow($('translationsContainer')),
         editSense: () => addSenseRow($('editTranslationsContainer')),
         cancelEdit: () => $('editModal').close(), lookup: fetchWordData,
@@ -680,7 +718,7 @@ function wire() {
     }, 'theme-toggle-btn');
     document.body.classList.toggle('dark-theme', preference('theme') === 'dark');
     updateThemeLabel();
-    document.body.append(theme);
+    $('themeSlot').append(theme);
     for (const [key, label] of Object.entries(TAGS)) $('filterSelect').append(new Option(label, key));
     resetAdd();
 }

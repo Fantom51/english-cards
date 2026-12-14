@@ -10,7 +10,7 @@ from .clustering import cluster_embeddings
 from .embeddings import MODEL_NAME, MODEL_REVISION, get_embeddings
 
 logger = logging.getLogger(__name__)
-DEFAULT_THRESHOLD = 0.65
+DEFAULT_THRESHOLD = 0.70
 
 app = FastAPI(title="Vocabulary Pro API", version="0.2.0")
 app.add_middleware(

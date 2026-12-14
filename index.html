@@ -5,67 +5,133 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vocabulary Pro</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=scrollbars-2">
 </head>
 <body>
     <div class="main-container">
-        <header>
-            <h1>Vocabulary Pro</h1>
-            <nav id="mainNav">
-                <button data-section="training">Тренировка</button>
-                <button data-section="library">Библиотека</button>
-                <button data-section="stats">Статистика</button>
-                <button data-section="clusters">Кластеры</button>
+        <header class="app-header">
+            <div class="app-bar">
+                <button class="brand" type="button" data-section="home">
+                    <img src="favicon.svg" width="44" height="44" alt="">
+                    <span>Vocabulary <strong>Pro</strong></span>
+                </button>
+            </div>
+            <nav id="mainNav" aria-label="Разделы приложения">
+                <button type="button" data-section="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6"/></svg><span>Главная</span></button>
+                <button type="button" data-section="training"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg><span>Тренировка</span></button>
+                <button type="button" data-section="library"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H3zM21 5h-6a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h6z"/></svg><span>Словарь</span></button>
+                <button type="button" data-section="stats"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/></svg><span>Статистика</span></button>
+                <button type="button" data-section="clusters"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="9" y="15" width="6" height="6" rx="1"/><path d="M6 9v3h12V9m-6 3v3"/></svg><span>Кластеры</span></button>
             </nav>
+            <div id="themeSlot"></div>
         </header>
-        <p id="storageStatus" role="status"></p>
         <main>
-            <section id="training" class="section">
-                <div id="trainingMenu" class="category-grid">
-                    <button id="startClassic">🃏 Классический перевод</button>
-                    <button id="startArchive">📦 Архив</button>
-                    <button id="startSpelling">✍️ Правописание</button>
-                    <button id="startRandom" class="random-training-btn">🎲 Случайные слова</button>
+            <p id="storageStatus" role="status"></p>
+            <section id="home" class="section">
+                <section class="welcome-panel" aria-labelledby="welcomeTitle">
+                    <div>
+                        <h1 id="welcomeTitle">Ваш английский<br>начинается здесь</h1>
+                        <p>Пополняйте словарь, повторяйте лексику и находите связи между словами.</p>
+                        <button id="homeStart" class="add-btn" type="button">Начать тренировку <span aria-hidden="true">→</span></button>
+                    </div>
+                    <div class="welcome-visual" aria-hidden="true">
+                        <span class="welcome-back"></span>
+                        <span class="welcome-front"><span>✧</span><strong>Aa</strong><span>hello!</span></span>
+                    </div>
+                </section>
+                <section class="home-block" aria-labelledby="overviewTitle">
+                    <h2 id="overviewTitle">Обзор обучения</h2>
+                    <dl class="overview-grid">
+                        <div class="metric metric-violet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H3zM21 5h-6a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h6z"/></svg><dt>Слов в словаре</dt><dd id="homeWords">—</dd></div>
+                        <div class="metric metric-green"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg><dt>Карточек к повторению</dt><dd id="homeDue">—</dd></div>
+                        <div class="metric metric-yellow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/></svg><dt>Ответов сегодня</dt><dd id="homeAnswers">—</dd></div>
+                    </dl>
+                </section>
+                <section class="home-block" aria-labelledby="shortcutsTitle">
+                    <h2 id="shortcutsTitle">Быстрые переходы</h2>
+                    <div class="shortcut-grid">
+                        <button type="button" data-section="library"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H3zM21 5h-6a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h6z"/></svg><span>Открыть словарь</span><span aria-hidden="true">→</span></button>
+                        <button type="button" data-section="clusters"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="9" y="15" width="6" height="6" rx="1"/><path d="M6 9v3h12V9m-6 3v3"/></svg><span>Сгруппировать слова</span><span aria-hidden="true">→</span></button>
+                        <button type="button" data-section="stats"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/></svg><span>Посмотреть статистику</span><span aria-hidden="true">→</span></button>
+                    </div>
+                </section>
+            </section>
+            <section id="training" class="section" hidden>
+                <div id="trainingMenu">
+                    <h2 class="page-title">Тренировка</h2>
+                    <p class="page-intro">Выберите, как хотите поработать со словами сегодня.</p>
+                    <div class="category-grid">
+                        <button id="startClassic"><span class="mode-icon" aria-hidden="true">↔</span><strong>Классический перевод</strong><span>Вспоминайте переводы по карточкам.</span></button>
+                        <button id="startArchive"><span class="mode-icon" aria-hidden="true">▤</span><strong>Архив</strong><span>Просматривайте все слова из словаря.</span></button>
+                        <button id="startSpelling"><span class="mode-icon" aria-hidden="true">Aa</span><strong>Правописание</strong><span>Вводите английское слово по переводу.</span></button>
+                        <button id="startRandom"><span class="mode-icon" aria-hidden="true">✦</span><strong>Случайные слова</strong><span>Находите новые слова для словаря.</span></button>
+                    </div>
                 </div>
                 <div id="trainingSession" hidden>
-                    <button id="stopTraining">← Назад</button>
+                    <div class="session-bar">
+                        <button id="stopTraining">← К тренировкам</button>
+                        <div class="session-progress">
+                            <span id="sessionCount"></span>
+                            <progress id="sessionProgress" aria-label="Прогресс тренировки" hidden></progress>
+                        </div>
+                    </div>
                     <div id="flashcardsContainer"></div>
                 </div>
             </section>
             <section id="library" class="section" hidden>
-                <form id="addForm" class="add-word-form">
-                    <input id="wordInput" aria-label="Слово" placeholder="Слово" required>
-                    <input id="transcriptionInput" aria-label="Транскрипция" placeholder="Транскрипция">
-                    <button type="button" id="lookup">Подсказать часть речи</button>
-                    <div id="translationsContainer"></div>
-                    <button type="button" id="addSense">Добавить вариант перевода</button>
-                    <button class="add-btn">Добавить слово</button>
-                    <p id="addFeedback" role="status"></p>
-                </form>
-                <div class="library-controls">
-                    <div class="storage-actions">
-                        <button id="exportData">Экспорт</button>
-                        <button id="importData">Импорт</button>
-                        <button id="exportRaw">Скачать исходные данные</button>
-                        <input id="importFile" type="file" accept=".json,application/json" hidden>
-                    </div>
-                    <p id="wordCount"></p>
-                    <input id="searchInput" aria-label="Поиск" placeholder="Поиск…">
-                    <select id="filterSelect" aria-label="Категория">
-                        <option value="ALL">Все категории</option>
-                    </select>
+                <div class="section-heading">
+                    <h2 class="page-title">Библиотека</h2>
+                    <button id="focusAddWord" type="button">Добавить слово</button>
                 </div>
-                <div id="wordsList"></div>
+                <div class="library-layout">
+                    <div class="library-list">
+                        <div class="library-controls">
+                            <p id="wordCount"></p>
+                            <div class="search-controls">
+                                <input id="searchInput" aria-label="Поиск" placeholder="Поиск…">
+                                <select id="filterSelect" aria-label="Категория">
+                                    <option value="ALL">Все категории</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="wordsList"></div>
+                    </div>
+                    <div class="library-side">
+                        <form id="addForm" class="add-word-form">
+                            <h3>Добавить слово</h3>
+                            <input id="wordInput" aria-label="Слово" placeholder="Слово" required>
+                            <input id="transcriptionInput" aria-label="Транскрипция" placeholder="Транскрипция">
+                            <button type="button" id="lookup">Подсказать часть речи</button>
+                            <div id="translationsContainer"></div>
+                            <button type="button" id="addSense">Добавить вариант перевода</button>
+                            <button class="add-btn">Добавить слово</button>
+                            <p id="addFeedback" role="status"></p>
+                        </form>
+                        <section class="library-transfer">
+                            <h3>Данные словаря</h3>
+                            <div class="storage-actions">
+                                <button id="exportData">Экспорт</button>
+                                <button id="importData">Импорт</button>
+                                <button id="exportRaw">Скачать исходные данные</button>
+                                <input id="importFile" type="file" accept=".json,application/json" hidden>
+                            </div>
+                        </section>
+                    </div>
+                </div>
             </section>
             <section id="stats" class="section" hidden>
+                <h2 class="page-title">Статистика</h2>
                 <div id="statsContent"></div>
             </section>
             <section id="clusters" class="section" hidden>
-                <h2>Семантическая кластеризация</h2>
-                <p id="clusterWordCount"></p>
-                <form class="add-word-form">
-                    <label for="clusterThreshold">Порог косинусного расстояния</label>
-                    <input id="clusterThreshold" type="number" min="0.01" max="2" step="0.01" value="0.65" required>
+                <h2 class="page-title">Семантическая кластеризация</h2>
+                <p id="clusterWordCount" class="page-intro"></p>
+                <form class="add-word-form cluster-form">
+                    <div class="threshold-control">
+                        <label for="clusterThreshold">Порог косинусного расстояния</label>
+                        <input id="clusterThresholdSlider" aria-label="Изменить порог косинусного расстояния" type="range" min="0.01" max="2" step="0.01" value="0.70">
+                        <input id="clusterThreshold" type="number" min="0.01" max="2" step="0.01" value="0.70" required>
+                    </div>
                     <button class="add-btn" disabled>Кластеризовать словарь</button>
                 </form>
                 <progress id="clusterProgress" aria-label="Вычисление кластеров" hidden></progress>

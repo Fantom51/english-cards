@@ -5,6 +5,8 @@ import { clusterEntries, requestClusters } from '../js/clusters.js';
 import { readExport } from '../js/storage.js';
 
 test('cluster request sends only personal IDs and English spelling without mutating the imported state', async () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    assert.match(html, /<input id="clusterThreshold"[^>]*value="0\.70"/);
     const state = readExport(readFileSync(new URL('../demo-vocabulary.json', import.meta.url), 'utf8'));
     assert.equal(state.words.length, 38);
     const before = structuredClone(state);
@@ -14,16 +16,16 @@ test('cluster request sends only personal IDs and English spelling without mutat
         assert.equal(options.method, 'POST');
         const payload = JSON.parse(options.body);
         assert.deepEqual(payload.entries, before.words.map(word => ({ id: word.id, text: word.word })));
-        assert.equal(payload.distance_threshold, 0.65);
+        assert.equal(payload.distance_threshold, 0.70);
         return { ok: true, json: async () => ({ groups: [] }) };
     };
-    await requestClusters(entries, 0.65, undefined, fetcher);
+    await requestClusters(entries, 0.70, undefined, fetcher);
     assert.deepEqual(state, before);
 });
 
 test('connection failures and missing model give different messages', async () => {
-    await assert.rejects(requestClusters([], 0.65, undefined, async () => {
+    await assert.rejects(requestClusters([], 0.70, undefined, async () => {
         throw new TypeError('fetch failed');
     }), /8000/);
-    await assert.rejects(requestClusters([], 0.65, undefined, async () => ({ status: 503 })), /кэш/);
+    await assert.rejects(requestClusters([], 0.70, undefined, async () => ({ status: 503 })), /кэш/);
 });
