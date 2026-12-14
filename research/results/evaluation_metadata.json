@@ -1,0 +1,24 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "8b3219a92973c328a8e22fadcfa821b5dc75636a",
+  "dataset_sha256": "c5a341ee4764f7d41a7edd3ccdfc21b9bb11d72f23fcf543700d1d7ad2654987",
+  "shape": [
+    300,
+    384
+  ],
+  "model_load_ms": 211.43640000082087,
+  "encode_ms": 223.71689999999944,
+  "norm_max_error": 1.2179627484343314e-07,
+  "platform": "Windows-10-10.0.19045-SP0",
+  "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+  "cpu_count": 12,
+  "python": "3.13.3",
+  "threads": 2,
+  "versions": {
+    "numpy": "2.5.5",
+    "scikit-learn": "1.9.1",
+    "torch": "2.15.0",
+    "sentence-transformers": "6.3.0",
+    "scipy": "1.18.1"
+  }
+}

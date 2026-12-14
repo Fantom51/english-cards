@@ -1,0 +1,65 @@
+{
+  "protocol": "exploratory reuse of original evaluation set; not an independent test",
+  "frozen_parameters": {
+    "K-Means": {
+      "k": 11
+    },
+    "Agglomerative": {
+      "threshold": 0.7
+    },
+    "DBSCAN": {
+      "eps": 0.55,
+      "min_samples": 4
+    }
+  },
+  "source_metadata": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "8b3219a92973c328a8e22fadcfa821b5dc75636a",
+    "dataset_sha256": "c5a341ee4764f7d41a7edd3ccdfc21b9bb11d72f23fcf543700d1d7ad2654987",
+    "shape": [
+      300,
+      384
+    ],
+    "model_load_ms": 211.43640000082087,
+    "encode_ms": 223.71689999999944,
+    "norm_max_error": 1.2179627484343314e-07,
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "cpu_count": 12,
+    "python": "3.13.3",
+    "threads": 2,
+    "versions": {
+      "numpy": "2.5.5",
+      "scikit-learn": "1.9.1",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.3.0",
+      "scipy": "1.18.1"
+    }
+  },
+  "evaluation_embeddings_sha256": "f5801ac470d7b917506d45ad31e7be2430f9aab24bbe1a39ac983a67428ec19a",
+  "supplement_script_sha256": "aaef808b9a6c0d3f8d7b8dd22e772f9dcd320eac78bffc05f0f7e541e790581b",
+  "python": "3.13.3",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+  "threads": 2,
+  "versions": {
+    "numpy": "2.5.5",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1"
+  },
+  "category_counts": [
+    3,
+    5,
+    10
+  ],
+  "category_sample_size": 90,
+  "sizes": [
+    50,
+    100,
+    150,
+    200,
+    300
+  ],
+  "subset_repeats": 5,
+  "timing": "median of subset medians of five fit_predict calls; no embeddings or quality metrics; auto K selection measured separately"
+}

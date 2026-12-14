@@ -1,0 +1,17 @@
+{
+  "calibration_sha256": "105b0753b69af2feda419e7b482ae0a76de26eda2e515c927aa28dd5c6c9257c",
+  "evaluation_sha256": "c5a341ee4764f7d41a7edd3ccdfc21b9bb11d72f23fcf543700d1d7ad2654987",
+  "script_sha256": "a7b64c290bb625da9a43813cda6a010e5435c3b9a7fe7e2ffb22d0bc8cce0269",
+  "parameters": {
+    "K-Means": {
+      "k": 11
+    },
+    "Agglomerative": {
+      "threshold": 0.7
+    },
+    "DBSCAN": {
+      "eps": 0.55,
+      "min_samples": 4
+    }
+  }
+}
