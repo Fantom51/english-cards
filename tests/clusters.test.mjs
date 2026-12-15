@@ -1,8 +1,30 @@
 ﻿import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { clusterEntries, requestClusters } from '../js/clusters.js';
+import { clusterEntries, clusterTasks, requestClusters } from '../js/clusters.js';
 import { readExport } from '../js/storage.js';
+
+test('thematic practice covers each selected sense once, including future reviews', () => {
+    const words = [
+        { id: 'a', word: 'bank', translations: [
+            { id: 'money', schedule: { nextReviewDate: '2099-12-31' } },
+            { id: 'river', schedule: { nextReviewDate: '2000-01-01' } }
+        ] },
+        { id: 'b', word: 'bank', translations: [{ id: 'other' }] },
+        { id: 'c', word: 'loan', translations: [{ id: 'loan1' }] }
+    ];
+    const saved = structuredClone(words);
+    const tasks = clusterTasks(words, ['a', 'c', 'a']);
+    assert.deepEqual(tasks.map(({ word, sense }) => [word.id, sense.id]),
+        [['a', 'money'], ['a', 'river'], ['c', 'loan1']]);
+    assert.deepEqual(words, saved);
+});
+
+test('an empty or deleted group never falls back to the whole dictionary', () => {
+    const words = [{ id: 'outside', translations: [{ id: 'sense' }] }];
+    assert.deepEqual(clusterTasks(words, []), []);
+    assert.deepEqual(clusterTasks(words, ['deleted']), []);
+});
 
 test('cluster request sends only personal IDs and English spelling without mutating the imported state', async () => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');

@@ -29,6 +29,12 @@ function element(tag, text) {
     return node;
 }
 
+export function clusterTasks(words, ids) {
+    const selected = new Set(ids);
+    return words.filter(word => selected.has(word.id))
+        .flatMap(word => word.translations.map(sense => ({ word, sense })));
+}
+
 export function createClusterView(panel) {
     const count = panel.querySelector('#clusterWordCount');
     const form = panel.querySelector('form');
@@ -131,6 +137,7 @@ export function createClusterView(panel) {
     });
 
     return {
+        get groups() { return result?.groups ?? []; },
         update(nextWords) {
             words = nextWords;
             const entries = clusterEntries(words ?? []);

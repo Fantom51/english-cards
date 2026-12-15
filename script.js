@@ -1,4 +1,4 @@
-import { createClusterView } from './js/clusters.js';
+import { clusterTasks, createClusterView } from './js/clusters.js';
 import { day, editWord, review, senseKey, TAGS, wordKey } from './js/model.js';
 import { addsDuplicateSense, categoryCounts, runCardAction, suggestedTags, tagColor } from './js/interface.js';
 import { BACKUP, KEY, RECOVERY, makeStore, readExport } from './js/storage.js';
@@ -46,6 +46,7 @@ async function perform(action) {
 
 function refresh() {
     clusterView.update(state?.words);
+    if (!$('practicePicker').hidden) fillPracticePicker();
     const today = day();
     $('homeWords').textContent = state?.words.length ?? '—';
     $('homeDue').textContent = state?.words.reduce((count, word) => count +
@@ -74,6 +75,7 @@ function readState() {
 }
 
 function showSection(section) {
+    if (!$('practicePicker').hidden) closePractice();
     if (session && section !== 'training') stopTraining();
     for (const node of document.querySelectorAll('.section')) node.hidden = node.id !== section;
     for (const button of document.querySelectorAll('#mainNav [data-section]')) {
@@ -324,6 +326,8 @@ function renderStats() {
 
 function showSession(mode) {
     session = { mode, index: 0, tasks: [], busy: false };
+    $('practiceTitle').hidden = true;
+    $('stopTraining').textContent = '← К тренировкам';
     $('trainingMenu').hidden = true;
     $('sessionProgress').hidden = true;
     $('sessionCount').textContent = '';
@@ -338,12 +342,72 @@ function stopTraining() {
     clear($('flashcardsContainer'));
 }
 
-function startTraining(mode) {
+function fillPracticePicker() {
+    const groups = clusterView.groups;
+    const grid = $('practiceGrid');
+    $('practiceEmpty').hidden = groups.length > 0;
+    $('practiceSetup').hidden = !groups.length;
+    clear(grid);
+    const words = new Map(state?.words.map(word => [word.id, word.word]));
+    groups.forEach((ids, index) => {
+        const tile = button(null, () => startPractice(index), 'practice-tile');
+        const header = element('span', null, 'practice-heading');
+        header.append(element('strong', 'Кластер ' + (index + 1)), element('span', 'Слов: ' + ids.length));
+        const preview = element('span', null, 'practice-preview');
+        for (const id of ids.slice(0, 12)) preview.append(element('span', words.get(id)));
+        if (ids.length > 12) preview.append(element('span', '+' + (ids.length - 12)));
+        tile.append(header, preview);
+        grid.append(tile);
+    });
+}
+
+function closePractice() {
+    $('practicePicker').hidden = true;
+    $('trainingMenu').hidden = false;
+}
+
+function openPractice(index) {
+    fillPracticePicker();
+    $('trainingMenu').hidden = true;
+    $('practicePicker').hidden = false;
+    ($('practiceGrid').children[index] || $('practiceBack')).focus();
+    if (index === undefined) window.scrollTo(0, 0);
+}
+
+function startPractice(index) {
+    const mode = $('practiceSpelling').getAttribute('aria-pressed') === 'true' ? 'Spelling' : 'Archive';
+    const ids = clusterView.groups[index];
+    if (!state || !ids?.length) return;
+    const group = { ids, index, title: 'Кластер ' + (index + 1) };
+    $('practicePicker').hidden = true;
+    startTraining(mode, group);
+    if (mode !== 'Spelling') $('flashcardsContainer').querySelector('button')?.focus();
+    $('trainingSession').scrollIntoView({ block: 'start' });
+}
+
+function leaveTraining() {
+    const group = session?.group;
+    stopTraining();
+    if (group) {
+        openPractice(group.index);
+    }
+}
+
+function startTraining(mode, group) {
     if (!state) return;
     const active = showSession(mode);
-    const all = state.words.flatMap(word => word.translations.map(sense => ({ word, sense })));
-    const due = all.filter(({ sense }) => sense.schedule.nextReviewDate <= day());
-    active.tasks = mode === 'Archive' || (mode === 'Spelling' && !due.length) ? all : due;
+    if (group) {
+        active.group = group;
+        active.correct = 0;
+        active.tasks = clusterTasks(state.words, group.ids);
+        $('practiceTitle').textContent = group.title + (mode === 'Spelling' ? ' · Правописание' : ' · Карточки');
+        $('practiceTitle').hidden = false;
+        $('stopTraining').textContent = '← К выбору группы';
+    } else {
+        const all = state.words.flatMap(word => word.translations.map(sense => ({ word, sense })));
+        const due = all.filter(({ sense }) => sense.schedule.nextReviewDate <= day());
+        active.tasks = mode === 'Archive' || (mode === 'Spelling' && !due.length) ? all : due;
+    }
     for (let i = active.tasks.length - 1; i > 0; i--) {
         const next = Math.floor(Math.random() * (i + 1));
         [active.tasks[i], active.tasks[next]] = [active.tasks[next], active.tasks[i]];
@@ -369,6 +433,7 @@ async function answer(active, task, card, grade) {
             });
         }, () => animateExit(card, grade >= 3), () => {
             const restoreFocus = card.contains(document.activeElement);
+            if (active.group && grade >= 3) active.correct++;
             active.index++;
             renderCard(active);
             if (restoreFocus && active.mode !== 'Spelling') {
@@ -468,6 +533,12 @@ function renderCard(active) {
     const task = active.tasks[active.index];
     if (!task) {
         view.append(element('h3', active.index ? 'Тренировка завершена!' : 'Нет карточек для тренировки.'));
+        if (active.group) {
+            const back = button('Выбрать другую группу', leaveTraining, 'add-btn');
+            view.append(element('p', 'Успешно: ' + active.correct + ' из ' + total +
+                ' · Повторить: ' + (total - active.correct)), back);
+            back.focus();
+        }
         return;
     }
     const { word, sense } = task;
@@ -661,6 +732,19 @@ async function importFile(file) {
 }
 
 function wire() {
+    $('startThematic').addEventListener('click', () => openPractice());
+    $('practiceBack').addEventListener('click', () => {
+        closePractice();
+        $('startThematic').focus();
+    });
+    const modes = [$('practiceCards'), $('practiceSpelling')];
+    for (const mode of modes) mode.addEventListener('click', () => {
+        for (const item of modes) item.setAttribute('aria-pressed', String(item === mode));
+    });
+    $('practiceBuild').addEventListener('click', () => {
+        showSection('clusters');
+        $('clusterThreshold').focus();
+    });
     for (const node of document.querySelectorAll('[data-section]')) {
         node.addEventListener('click', () => showSection(node.dataset.section));
     }
@@ -675,7 +759,7 @@ function wire() {
             }
         },
         startClassic: () => startTraining('Classic'), startArchive: () => startTraining('Archive'),
-        startSpelling: () => startTraining('Spelling'), startRandom: startRandomWords, stopTraining,
+        startSpelling: () => startTraining('Spelling'), startRandom: startRandomWords, stopTraining: leaveTraining,
         focusAddWord: () => $('wordInput').focus(),
         addSense: () => addSenseRow($('translationsContainer')),
         editSense: () => addSenseRow($('editTranslationsContainer')),

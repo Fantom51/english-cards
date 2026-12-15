@@ -210,6 +210,35 @@ button.add-btn:hover:not(:disabled), .card-wrapper > .card-primary:hover:not(:di
 .word-actions button:last-child { color: var(--danger); }
 
 #trainingSession { max-width: 600px; margin-inline: auto; }
+#practiceTitle { margin-bottom: 12px; font-size: 1.3rem; }
+#startThematic { grid-column: 1 / -1; }
+#practiceBack { margin-bottom: 20px; }
+#practicePicker .page-title { overflow-wrap: anywhere; }
+.practice-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 24px; color: var(--muted); }
+.practice-modes { display: flex; padding: 4px; background: var(--accent-soft); border-radius: 14px; }
+.practice-modes button { padding: 8px 12px; border: none; background: transparent; color: var(--accent-text); }
+.practice-modes button[aria-pressed="true"] { background: var(--surface); box-shadow: var(--shadow); }
+#practiceGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 315px), 1fr)); gap: 18px; }
+.practice-tile {
+    --tint: var(--accent-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 22px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    text-align: left;
+}
+.practice-tile:nth-child(3n+2) { --tint: var(--soft-green); }
+.practice-tile:nth-child(3n+3) { --tint: var(--soft-yellow); }
+.practice-tile:hover:not(:disabled) { border-color: var(--accent); background: var(--surface); }
+.practice-heading { display: flex; width: 100%; align-items: center; gap: 12px; }
+.practice-heading strong { font-size: 1.15rem; }
+.practice-heading span { font-size: .9rem; color: var(--muted); font-weight: 400; }
+.practice-heading::after { content: '→'; margin-left: auto; color: var(--accent-text); font-size: 1.3rem; }
+.practice-preview { display: flex; flex-wrap: wrap; gap: 7px; }
+.practice-preview span { padding: 4px 10px; border-radius: 8px; background: var(--tint); font-weight: 500; overflow-wrap: anywhere; }
+.practice-note, #practiceEmpty p { margin: 20px 0; color: var(--muted); font-size: .94rem; }
 #stopTraining { margin-bottom: 16px; }
 .card-wrapper {
     display: grid;

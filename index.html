@@ -65,9 +65,30 @@
                         <button id="startArchive"><span class="mode-icon" aria-hidden="true">▤</span><strong>Архив</strong><span>Просматривайте все слова из словаря.</span></button>
                         <button id="startSpelling"><span class="mode-icon" aria-hidden="true">Aa</span><strong>Правописание</strong><span>Вводите английское слово по переводу.</span></button>
                         <button id="startRandom"><span class="mode-icon" aria-hidden="true">✦</span><strong>Случайные слова</strong><span>Находите новые слова для словаря.</span></button>
+                        <button id="startThematic"><span class="mode-icon" aria-hidden="true">◈</span><strong>Тематическая тренировка</strong><span>Повторяйте слова из одной смысловой группы.</span></button>
+                    </div>
+                </div>
+                <div id="practicePicker" hidden>
+                    <button id="practiceBack">← К тренировкам</button>
+                    <h2 class="page-title">Тематическая тренировка</h2>
+                    <div id="practiceSetup">
+                        <div class="practice-toolbar">
+                            <p>Нажмите на группу, чтобы начать тренировку.</p>
+                            <div class="practice-modes" role="group" aria-label="Режим тренировки">
+                                <button id="practiceCards" aria-pressed="true">Карточки</button>
+                                <button id="practiceSpelling" aria-pressed="false">Правописание</button>
+                            </div>
+                        </div>
+                        <div id="practiceGrid"></div>
+                        <p class="practice-note">В тренировку входят все значения слов. Ответы обновляют расписание повторений.</p>
+                    </div>
+                    <div id="practiceEmpty">
+                        <p>Пока нет групп для тренировки. Откройте «Кластеры» и сгруппируйте слова из словаря.</p>
+                        <button id="practiceBuild" class="add-btn">Перейти к кластерам</button>
                     </div>
                 </div>
                 <div id="trainingSession" hidden>
+                    <h2 id="practiceTitle" hidden></h2>
                     <div class="session-bar">
                         <button id="stopTraining">← К тренировкам</button>
                         <div class="session-progress">
